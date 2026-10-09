@@ -28,9 +28,6 @@ export default function Hero() {
               Talk to sales
             </button>
           </div>
-          <p className="text-sm text-ink-muted">
-            No credit card required
-          </p>
         </div>
 
         <FeatureTabs />

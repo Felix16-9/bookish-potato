@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const DWELL_MS = 5000;
+const RING = 188.5;
 
 type TabId = "scheduling" | "callie" | "notetaker" | "payments";
 
@@ -224,81 +227,172 @@ function TabVisual({ type }: { type: TabId }) {
 }
 
 export default function FeatureTabs() {
-  const [active, setActive] = useState<TabId>("scheduling");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef<(dir: 1 | -1) => void>(() => {});
+
+  const active = TABS[activeIndex].id;
   const content = TAB_CONTENT[active];
-  const activeTab = TABS.find((t) => t.id === active)!;
+  const activeTab = TABS[activeIndex];
+
+  stepRef.current = (dir: 1 | -1) => {
+    setDirection(dir);
+    setActiveIndex((i) => (i + dir + TABS.length) % TABS.length);
+  };
+
+  const goTo = (index: number) => {
+    if (index === activeIndex) return;
+    setDirection(index > activeIndex ? 1 : -1);
+    setActiveIndex(index);
+  };
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+
+    let acc = 0;
+    let cooling = false;
+
+    const onWheel = (e: WheelEvent) => {
+      const vertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
+      const delta = vertical ? e.deltaY : e.deltaX;
+      if (delta === 0) return;
+
+      e.preventDefault();
+      if (cooling) return;
+
+      acc += delta;
+      if (Math.abs(acc) < 30) return;
+
+      cooling = true;
+      stepRef.current(acc > 0 ? 1 : -1);
+      acc = 0;
+      window.setTimeout(() => {
+        cooling = false;
+      }, 450);
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   return (
     <div className="relative mx-auto mt-16 max-w-3xl">
       {/* soft glow behind card */}
       <div className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-brand/5 blur-2xl" />
 
-      {/* icon tabs */}
-      <div className="relative z-10 mb-0 flex items-end justify-center gap-3">
-        {TABS.map((tab) => {
-          const isActive = active === tab.id;
+      {/* icon tabs — scroll up/down here to move left/right */}
+      <div
+        ref={rowRef}
+        className="relative z-10 mb-0 flex items-end justify-center gap-3"
+      >
+        {TABS.map((tab, index) => {
+          const isActive = index === activeIndex;
           return (
             <button
               key={tab.id}
-              onClick={() => setActive(tab.id)}
+              onClick={() => goTo(index)}
               aria-label={tab.label}
               aria-pressed={isActive}
               className="group relative flex flex-col items-center"
             >
-              <div
-                className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-white shadow-card transition ${
-                  isActive
-                    ? "border-brand/20 shadow-elevated"
-                    : "border-gray-100 hover:border-gray-200 hover:shadow-card"
-                }`}
-              >
+              <div className="relative flex h-16 w-16 items-center justify-center">
+                {isActive && (
+                  <svg
+                    className="pointer-events-none absolute inset-0"
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="30"
+                      fill="none"
+                      stroke="#E8F1FF"
+                      strokeWidth="2.5"
+                    />
+                    <circle
+                      key={activeIndex}
+                      cx="32"
+                      cy="32"
+                      r="30"
+                      fill="none"
+                      stroke="#006BFF"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeDasharray={RING}
+                      transform="rotate(-90 32 32)"
+                      style={{ animation: `ring-fill ${DWELL_MS}ms linear forwards` }}
+                      onAnimationEnd={(e) => {
+                        if (e.animationName !== "ring-fill") return;
+                        stepRef.current(1);
+                      }}
+                    />
+                  </svg>
+                )}
                 <div
-                  className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
-                    isActive ? "bg-brand-light" : "bg-transparent"
+                  className={`flex h-14 w-14 items-center justify-center rounded-2xl border bg-white shadow-card transition ${
+                    isActive
+                      ? "border-brand/20 shadow-elevated"
+                      : "border-gray-100 hover:border-gray-200 hover:shadow-card"
                   }`}
                 >
-                  <TabIcon id={tab.id} active={isActive} />
+                  <div
+                    className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+                      isActive ? "bg-brand-light" : "bg-transparent"
+                    }`}
+                  >
+                    <TabIcon id={tab.id} active={isActive} />
+                  </div>
                 </div>
               </div>
               {/* speech-bubble tail for active tab */}
               {isActive && (
-                <div className="absolute -bottom-2.5 h-3 w-3 rotate-45 border-b border-r border-brand/10 bg-white" />
+                <div className="absolute -bottom-1.5 h-3 w-3 rotate-45 border-b border-r border-brand/10 bg-white" />
               )}
             </button>
           );
         })}
       </div>
 
-      {/* content card */}
-      <div className="relative z-0 rounded-3xl border border-gray-100 bg-white px-8 pb-8 pt-10 text-left shadow-elevated md:px-12 md:pb-10 md:pt-12">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-light">
-            <TabIcon id={active} active />
+      {/* content card slides in from the side of the next icon */}
+      <div className="relative z-0 overflow-hidden rounded-3xl border border-gray-100 bg-white px-8 pb-8 pt-10 text-left shadow-elevated md:px-12 md:pb-10 md:pt-12">
+        <div
+          key={active}
+          style={{
+            animation: `${direction === 1 ? "enter-from-right" : "enter-from-left"} 0.35s ease`,
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-light">
+              <TabIcon id={active} active />
+            </div>
+            <span className="text-sm font-semibold text-brand">
+              {activeTab.label}
+              {activeTab.badge && (
+                <span className="ml-1.5 rounded bg-brand-light px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand">
+                  {activeTab.badge}
+                </span>
+              )}
+            </span>
           </div>
-          <span className="text-sm font-semibold text-brand">
-            {activeTab.label}
-            {activeTab.badge && (
-              <span className="ml-1.5 rounded bg-brand-light px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand">
-                {activeTab.badge}
-              </span>
-            )}
-          </span>
+
+          <h2 className="mt-5 text-3xl font-bold leading-tight text-ink md:text-4xl">
+            {content.headline}
+          </h2>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
+            {content.body}
+          </p>
+
+          <div className="mt-6 border-b border-gray-200 pb-1">
+            <button className="text-sm font-semibold text-ink transition hover:text-brand">
+              Learn more →
+            </button>
+          </div>
+
+          <TabVisual type={active} />
         </div>
-
-        <h2 className="mt-5 text-3xl font-bold leading-tight text-ink md:text-4xl">
-          {content.headline}
-        </h2>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
-          {content.body}
-        </p>
-
-        <div className="mt-6 border-b border-gray-200 pb-1">
-          <button className="text-sm font-semibold text-ink transition hover:text-brand">
-            Learn more →
-          </button>
-        </div>
-
-        <TabVisual type={active} />
       </div>
     </div>
   );
