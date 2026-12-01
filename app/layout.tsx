@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+import { SITE } from "@/lib/projects";
+
+// Inter with the optical-size axis renders as "Inter Display" at large sizes.
+const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--ff-display", display: "swap" });
+const serif = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--ff-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Bookish — Meeting Scheduling Software",
-  description:
-    "Easy, powerful scheduling. Book meetings, manage your calendar, and eliminate back-and-forth emails.",
+  title: `${SITE.name}: Companion, SentrivaX, Safe Virtual Shoreline`,
+  description: SITE.tagline,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${display.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );
