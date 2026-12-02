@@ -5,11 +5,21 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Layers, Mail } from "lucide-react";
 import { SITE } from "@/lib/projects";
-import { SHOWCASES } from "@/lib/home";
+import { SHOWCASES, type Accent } from "@/lib/home";
 import Icon from "../Icon";
-import { ACCENTS, EASE_OUT, GradientBackdrop, MockPanel, ProductChip } from "../ui";
+import { EASE_OUT, GradientBackdrop, MockPanel, ProductChip } from "../ui";
 
 const DWELL_MS = 6500;
+const TILE = 64;
+const TILE_GAP = 12;
+
+/* fill colour of the active platform tile */
+const TILE_FILL: Record<Accent, string> = {
+  blue: "#a9d0fb",
+  violet: "#cdbcfb",
+  teal: "#84dcd6",
+  lime: "#dbee9f",
+};
 
 const COPY: Record<string, { heading: string; body: string }> = {
   companion: {
@@ -94,71 +104,99 @@ export default function Hero() {
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
         >
-          <div className="flex items-center justify-center gap-2" role="tablist">
+          <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => go(index - 1, -1)}
-              className="mr-1 rounded-full p-1.5 text-magnolia transition hover:bg-white/15"
+              className="rounded-full p-2 text-magnolia transition hover:bg-white/15"
               aria-label="Previous"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
             </button>
-            {SHOWCASES.map((s, i) => {
-              const on = i === index;
-              return (
-                <div key={s.id} className="relative">
-                  <motion.button
+
+            <div className="relative flex" style={{ gap: TILE_GAP }} role="tablist">
+              {/* sliding active tile: moves to the selected platform and fades to its colour */}
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0"
+                initial={false}
+                animate={{ x: index * (TILE + TILE_GAP) }}
+                transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                style={{ width: TILE, height: TILE }}
+              >
+                {/* stem flaring into the card below */}
+                <svg
+                  className="absolute left-1/2 -translate-x-1/2 text-magnolia"
+                  style={{ top: TILE - 8 }}
+                  width="52"
+                  height="30"
+                  viewBox="0 0 52 30"
+                >
+                  <path
+                    d="M17 0H35V9C35 22 39 30 52 30H0C13 30 17 22 17 9Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <motion.span
+                  className="absolute inset-0 rounded-[20px] border-[5px] border-magnolia"
+                  initial={false}
+                  animate={{ backgroundColor: TILE_FILL[active.accent] }}
+                  transition={{ duration: 0.5, ease: EASE_OUT }}
+                />
+              </motion.div>
+
+              {SHOWCASES.map((s, i) => {
+                const on = i === index;
+                return (
+                  <button
+                    key={s.id}
                     role="tab"
                     aria-selected={on}
                     aria-label={s.chip}
                     onClick={() => go(i)}
-                    whileHover={{ scale: 1.06 }}
-                    whileTap={{ scale: 0.96 }}
-                    className={`relative z-10 flex h-[46px] w-[46px] items-center justify-center rounded-[15px] transition-colors duration-300 ${
-                      on ? "bg-magnolia p-[3px]" : "bg-white/30 ring-2 ring-inset ring-white/70"
+                    className={`relative z-10 flex items-center justify-center rounded-[20px] border-[5px] transition-[background-color,border-color,color] duration-500 ${
+                      on
+                        ? "border-transparent bg-transparent text-ink"
+                        : "border-white/35 bg-white/20 text-white hover:bg-white/30"
                     }`}
+                    style={{ width: TILE, height: TILE }}
                   >
-                    <span
-                      className={`flex h-full w-full items-center justify-center rounded-[12px] transition-colors duration-300 ${
-                        on ? ACCENTS[s.accent].chip : ""
-                      }`}
-                    >
-                      <Icon name={s.chipIcon} className="h-[22px] w-[22px]" strokeWidth={1.8} />
-                    </span>
-                  </motion.button>
-                  {on && (
-                    <>
-                      {/* stem joining the active tab to the card */}
-                      <motion.span
-                        layoutId="hero-stem"
-                        className="absolute left-1/2 top-[40px] z-0 h-[26px] w-[16px] -translate-x-1/2 bg-magnolia"
-                      />
-                      {/* dwell progress */}
-                      <span className="absolute -top-2.5 left-2 right-2 h-[3px] overflow-hidden rounded-full bg-white/25">
-                        <span
-                          key={index}
-                          className="block h-full bg-magnolia"
-                          style={{
-                            animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                            animationPlayState: paused ? "paused" : "running",
-                          }}
-                          onAnimationEnd={() => go(index + 1, 1)}
-                        />
-                      </span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                    <Icon name={s.chipIcon} className="h-7 w-7" strokeWidth={1.9} />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* next, with a ring showing time until auto-advance */}
             <button
               onClick={() => go(index + 1, 1)}
-              className="ml-1 rounded-full p-1.5 text-magnolia transition hover:bg-white/15"
+              className="relative flex h-12 w-12 items-center justify-center rounded-full text-magnolia transition hover:bg-white/15"
               aria-label="Next"
             >
-              <ChevronRight className="h-5 w-5" />
+              <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="21" fill="none" stroke="white" strokeWidth="2.5" />
+                <circle
+                  key={index}
+                  cx="24"
+                  cy="24"
+                  r="21"
+                  fill="none"
+                  stroke="#8fc3ff"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  style={{
+                    animation: `ring-fill ${DWELL_MS}ms linear forwards`,
+                    animationPlayState: paused ? "paused" : "running",
+                  }}
+                  onAnimationEnd={() => go(index + 1, 1)}
+                />
+              </svg>
+              <ChevronRight className="h-6 w-6" strokeWidth={2.2} />
             </button>
           </div>
 
-          <div className="relative mt-[18px] overflow-hidden rounded-card bg-magnolia p-6 text-left shadow-float sm:p-10">
+          <div className="relative mt-[22px] overflow-hidden rounded-card bg-magnolia p-6 text-left shadow-float sm:p-10">
             <AnimatePresence mode="wait" initial={false} custom={dir}>
               <motion.div
                 key={active.id}
