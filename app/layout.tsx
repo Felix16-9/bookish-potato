@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Lora } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { SITE } from "@/lib/projects";
 
 // Inter with the optical-size axis renders as "Inter Display" at large sizes.
 const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--ff-display", display: "swap" });
-const serif = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--ff-serif", display: "swap" });
+const serif = Lora({ subsets: ["latin"], variable: "--ff-serif", display: "swap" });
 
 export const metadata: Metadata = {
   title: `${SITE.name}: Companion, SentrivaX, Safe Virtual Shoreline`,
