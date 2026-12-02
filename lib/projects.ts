@@ -38,7 +38,8 @@ export interface Project {
   featureHeading: string;
   features: Feature[];
   steps: Step[];
-  moat: string[];
+  moatHeading: string;
+  moat: { title: string; body: string }[];
   roadmapHeading: string;
   roadmap: { title: string; status: string; body?: string }[];
   faqs: Faq[];
@@ -118,10 +119,20 @@ export const PROJECTS: Project[] = [
         body: "The Family and Resident Portal surfaces relevant updates without exposing full medical detail.",
       },
     ],
+    moatHeading: "Built around who is allowed to do what",
     moat: [
-      "Deep role-based access control (SuperAdmin → Admin → Caregiver → Senior → Family) with clear separation of sensitive-action authority.",
-      "Group and organization management lets a SuperAdmin scale across multiple care sites and families.",
-      "Centralized medical history under SuperAdmin oversight, with Admin-level activity creation: separation of duties as a security feature, not just a UI nicety.",
+      {
+        title: "Five roles, clear limits",
+        body: "SuperAdmin, Admin, Caregiver, Senior and Family each see and do different things, and sensitive actions need sign-off.",
+      },
+      {
+        title: "One organization, many sites",
+        body: "A SuperAdmin can run several care sites and families from the same account.",
+      },
+      {
+        title: "Seeing a record isn't acting on it",
+        body: "Medical history sits under SuperAdmin oversight while Admins create activities, so separation of duties is a real security control.",
+      },
     ],
     roadmapHeading: "Platform suite: in-progress additions",
     roadmap: [
@@ -169,44 +180,42 @@ export const PROJECTS: Project[] = [
     why: "Falls, missed silent falls, long lie-time, rehab asymmetry, and mobility decline are expensive, painful problems in aging and post-acute care.",
     what: "A full-stack medtech platform: a chest device, left and right foot sensing, a mobile registrar, cloud, and a caregiver and clinician dashboard.",
     how: "Torso motion creates the candidate event, footwear corroborates support loss, and the app and cloud turn events into alerts, summaries, and follow-up actions.",
-    quote:
-      "Best first wedge: silent-fall/no-recovery + rehab symmetry + mobility decline + telemedicine-ready summaries.",
-    featureHeading: "Feature lanes, prioritized",
+    featureHeading: "What it does, in the order we're building it",
     features: [
       {
-        title: "Silent-Fall / No-Recovery + Lie-Time + Orchestrator Lite",
+        title: "Silent falls and lie-time",
         priority: "High",
-        why: "Detects falls with no recovery and tracks lie-time so help arrives sooner.",
+        why: "Spots a fall the person doesn't get up from and starts counting lie-time, so help is sent sooner.",
       },
       {
-        title: "Rehab Symmetry / Tele-rehab",
+        title: "Rehab symmetry",
         priority: "High",
-        why: "Left/right gait asymmetry tracking for post-stroke and post-ortho recovery.",
+        why: "Compares left and right steps after a stroke or orthopedic surgery, and shows whether recovery is on track.",
       },
       {
-        title: "Mobility Decline / Fall-Risk / Frailty",
+        title: "Mobility decline and fall risk",
         priority: "High",
-        why: "Longitudinal trends that surface decline before it becomes a fall.",
+        why: "Weeks of walking data show a slowdown before it turns into a fall.",
       },
       {
-        title: "Telemedicine / Cloud Clinician Summary",
+        title: "Clinician summaries",
         priority: "High",
-        why: "Telemedicine-ready summaries clinicians can act on remotely.",
+        why: "A short summary a clinician can read and act on remotely.",
       },
       {
-        title: "Orthostatic-Risk Reminder / Exit-Car Guard",
+        title: "Exit-Car Guard",
         priority: "Good",
-        why: "Context-aware prompts at high-risk transitions like standing up or exiting a car.",
+        why: "A nudge at the risky moments: standing up too fast, or getting out of a car.",
       },
       {
-        title: "Diabetic-Foot Lite, Performance Sporting, KOA/PAD pilots",
+        title: "Adjacent pilots",
         priority: "Good",
-        why: "Adjacent pilots that reuse the same footwear sensing pipeline.",
+        why: "Diabetic foot, sports performance and knee or vascular pilots, all using the same foot sensors.",
       },
       {
-        title: "Smart socks, smart-home synergy, neuro AI, energy harvesting",
+        title: "Longer-term extensions",
         priority: "Lower",
-        why: "Longer-horizon extensions once the core platform is proven.",
+        why: "Smart socks, smart-home links and energy harvesting, once the core product has proven itself.",
       },
     ],
     steps: [
@@ -231,17 +240,27 @@ export const PROJECTS: Project[] = [
         body: "The caregiver and clinician dashboard receives the alert, summary, and follow-up action.",
       },
     ],
+    moatHeading: "Why a SentrivaX fall alert means something",
     moat: [
-      "Core architecture: upper-torso candidate-event sensing + footwear-derived corroboration + caregiver/app connectivity.",
-      "Differentiator: context-aware veto/confirm logic across supported states.",
-      "Moat breadth: patent + embedded know-how + workflow design + longitudinal data + clinician/caregiver integration.",
+      {
+        title: "Two sensors have to agree",
+        body: "The chest device flags a possible fall. The foot sensors confirm the person actually lost support. One without the other doesn't raise an alert.",
+      },
+      {
+        title: "It knows how you were positioned",
+        body: "Before alerting, it checks whether the wearer was standing, seated or reclined, so sitting down hard or lying down on purpose isn't treated as a fall.",
+      },
+      {
+        title: "The hard part isn't the hardware",
+        body: "The patent covers the architecture. The embedded tuning, the caregiver workflow and the walking data built up over time are much harder to copy.",
+      },
     ],
-    roadmapHeading: "Launch wedge, then expand",
+    roadmapHeading: "What ships first, and what follows",
     roadmap: [
-      { title: "Silent-fall / no-recovery", status: "Launch wedge" },
-      { title: "Rehab symmetry", status: "Launch wedge" },
-      { title: "Mobility decline tracking", status: "Launch wedge" },
-      { title: "Telemedicine-ready summaries", status: "Launch wedge" },
+      { title: "Silent falls and lie-time", status: "At launch" },
+      { title: "Rehab symmetry", status: "At launch" },
+      { title: "Mobility decline tracking", status: "At launch" },
+      { title: "Clinician summaries", status: "At launch" },
       { title: "Orthostatic / Exit-Car Guard", status: "Next" },
       { title: "Diabetic-foot, sports, KOA/PAD pilots", status: "Next" },
       { title: "Smart socks & smart-home synergy", status: "Later" },
@@ -283,8 +302,7 @@ export const PROJECTS: Project[] = [
     why: "A white cane works well against a wall, curb, or edge. Open lobbies, wide sidewalks, and boundary-less spaces leave users without a tactile reference to follow.",
     what: "A cane-mounted haptic module, an iPhone app, and a Safety Arbiter that convert external guidance (voice, phone, later AI glasses) into bounded, advisory haptic cues. Never forced steering.",
     how: "When the physical shoreline is lost, the virtual shoreline activates. Local cane sensing corroborates or vetoes any external suggestion, and the system slows, stops, or re-anchors when uncertain.",
-    quote: "AI glasses can see. SafeShoreline decides what is safe to feel.",
-    featureHeading: "Phase 1 scope: every item is a must",
+    featureHeading: "Everything in Phase 1",
     features: [
       {
         title: "Physical cane grip / sleeve",
@@ -353,13 +371,26 @@ export const PROJECTS: Project[] = [
         body: "When the token expires or the shoreline returns, the system exits virtual mode safely.",
       },
     ],
+    moatHeading: "The rules Shoreline won't break",
     moat: [
-      "Core architecture: external perception is advisory only; local cane sensing has override authority.",
-      "Non-negotiable design principles: no forced steering, freshness before direction, privacy by default, graceful degradation.",
-      "Modular perception layer: in Phase 2, AI glasses replace only the PerceptionSource adapter. The Safety Arbiter, token schema, and haptic output stay unchanged.",
-      "Practical moat: patent-relevant safety-arbitration logic + hardware/software co-design + a phased, gated 12-week execution plan (Gates A/B/C).",
+      {
+        title: "The cane gets the last word",
+        body: "A phone or, later, a pair of glasses can suggest a direction. Sensors on the cane can veto it, and the veto always wins.",
+      },
+      {
+        title: "It never steers",
+        body: "Cues are advice the user is free to ignore. If guidance is stale or uncertain, the cane slows, stops or asks to re-anchor rather than guess. No raw video is kept by default.",
+      },
+      {
+        title: "New eyes, same safety logic",
+        body: "In Phase 2, AI glasses replace only the perception adapter. The Safety Arbiter, the token format and the haptics don't change.",
+      },
+      {
+        title: "Twelve weeks, three gates",
+        body: "Phase 1 runs on a 12-week plan with go/no-go checks at Gates A, B and C. The arbitration logic and the hardware are designed together, which is where the patent claims sit.",
+      },
     ],
-    roadmapHeading: "Phased platform roadmap",
+    roadmapHeading: "Where Shoreline goes after Phase 1",
     roadmap: [
       {
         title: "Phase 1",
@@ -372,7 +403,7 @@ export const PROJECTS: Project[] = [
         body: "AI-glasses perception adapter, with the architecture unchanged downstream.",
       },
       {
-        title: "Roadmap",
+        title: "Beyond Phase 2",
         status: "Later",
         body: "Tip-feel actuation, privacy-zone mapping, everyday overlay, and advanced crowd, surface, and threat modules.",
       },

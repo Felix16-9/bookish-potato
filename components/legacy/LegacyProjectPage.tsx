@@ -1,30 +1,44 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProjectIcon, { ACCENT } from "@/components/ProjectIcon";
 import Showcase from "@/components/home/Showcase";
 import GetStarted from "@/components/home/GetStarted";
 import FAQ from "@/components/sections/FAQ";
-import { PriorityBadge } from "@/components/sections/Switcher";
 import Steps from "@/components/project/Steps";
+import { SerifH2 } from "@/components/product/shared";
 import { GradientBackdrop, Reveal } from "@/components/ui";
-import { PROJECTS, SITE, getProject } from "@/lib/projects";
+import { getProduct } from "@/lib/content";
+import { PROJECTS, getProject, type Feature, type Project } from "@/lib/projects";
 import { SHOWCASES } from "@/lib/home";
 
-const STATUS_TONE: Record<string, string> = {
-  Prototype: "bg-amber-100 text-amber-800",
-  "Test site": "bg-sky-100 text-sky-800",
-  Planned: "bg-linen-dark text-ink-muted",
-  "Launch wedge": "bg-emerald-100 text-emerald-800",
-  Now: "bg-emerald-100 text-emerald-800",
-  Next: "bg-sky-100 text-sky-800",
-  Later: "bg-linen-dark text-ink-muted",
+/* Priorities read as build order, not as badges on every card. */
+const PRIORITY_GROUP: Record<Feature["priority"], string> = {
+  MUST: "Phase 1",
+  High: "First",
+  Good: "Next",
+  Lower: "Later",
 };
 
+/** Keep first-seen order: features by priority, roadmap items by status. */
+function groupBy<T>(items: T[], key: (t: T) => string) {
+  const groups: { label: string; items: T[] }[] = [];
+  for (const it of items) {
+    const label = key(it);
+    const g = groups.find((x) => x.label === label);
+    if (g) g.items.push(it);
+    else groups.push({ label, items: [it] });
+  }
+  return groups;
+}
+
 export default function LegacyProjectPage({ slug }: { slug: string }) {
-  const project = getProject(slug);
+  const project: Project | undefined = getProject(slug);
   if (!project) return null;
+  const accent = getProduct(project.slug)?.color ?? "#4890e3";
+  const featureGroups = groupBy(project.features, (f) => PRIORITY_GROUP[f.priority]);
+  const roadmapStages = groupBy(project.roadmap, (r) => r.status).map((g) => ({ status: g.label, items: g.items }));
   const showcase = SHOWCASES.find((s) => s.id === project.slug);
   const others = PROJECTS.filter((p) => p.slug !== project.slug);
   const triplet = [
@@ -87,68 +101,85 @@ export default function LegacyProjectPage({ slug }: { slug: string }) {
 
         <Steps steps={project.steps} title={`${project.short}, step by step`} />
 
-        {/* capabilities */}
-        <section id="capabilities" className="scroll-mt-20 py-24">
-          <div className="mx-auto max-w-[1240px] px-6 lg:px-12">
-            <Reveal className="mx-auto max-w-3xl text-center">
-              <p className="eyebrow">Capabilities</p>
-              <h2 className="display mt-4 text-4xl leading-[1.05] text-ink sm:text-[56px]">{project.featureHeading}</h2>
-              <p className="mt-5 text-lg text-ink-muted">Each lane is ranked by priority, with a one-line reason it matters now.</p>
+        {/* capabilities: grouped by priority, as a plain list rather than a card grid */}
+        <section id="capabilities" className="scroll-mt-20 px-6 py-24 desk:py-32">
+          <div className="mx-auto grid max-w-[1040px] gap-12 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] desk:gap-16">
+            <Reveal className="desk:sticky desk:top-28 desk:self-start">
+              <p className="eyebrow mb-3">Capabilities</p>
+              <SerifH2>{project.featureHeading}</SerifH2>
             </Reveal>
-            <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {project.features.map((f, i) => (
-                <Reveal key={f.title} delay={(i % 3) * 90}>
-                  <div className="group h-full rounded-3xl bg-linen p-7 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-elevated">
-                    <div className="flex items-center justify-between">
-                      <CheckCircle2 className={`h-7 w-7 ${ACCENT[project.slug].text}`} strokeWidth={1.6} />
-                      <PriorityBadge priority={f.priority} />
-                    </div>
-                    <h3 className="mt-6 text-lg font-semibold leading-snug text-ink">{f.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{f.why}</p>
-                  </div>
+            <div className="flex flex-col gap-12">
+              {featureGroups.map((g) => (
+                <Reveal key={g.label}>
+                  {featureGroups.length > 1 && (
+                    <p className="mb-2 text-sm font-medium text-steel">{g.label}</p>
+                  )}
+                  <ul className="border-t border-divider">
+                    {g.items.map((f) => (
+                      <li key={f.title} className="border-b border-divider py-5">
+                        <h3 className="text-lg font-medium text-ink">{f.title}</h3>
+                        <p className="mt-1.5 max-w-[540px] text-[15px] leading-relaxed text-steel">{f.why}</p>
+                      </li>
+                    ))}
+                  </ul>
                 </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        {/* moat */}
-        <section className="px-3 sm:px-6">
-          <div className="rounded-panel bg-midnight px-6 py-24 text-white lg:px-12">
-            <Reveal className="mx-auto max-w-3xl text-center">
-              <p className="eyebrow text-[#8FB8FF]">Differentiation</p>
-              <h2 className="display mt-4 text-4xl leading-[1.05] sm:text-[56px]">What makes it defensible</h2>
-            </Reveal>
-            <div className="mx-auto mt-14 grid max-w-[1140px] gap-4 md:grid-cols-2">
-              {project.moat.map((m, i) => (
-                <Reveal key={m} delay={i * 90}>
-                  <div className="flex h-full gap-4 rounded-3xl bg-white/5 p-7 ring-1 ring-inset ring-white/10 transition hover:bg-white/10">
-                    <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-[#8FB8FF]" />
-                    <p className="leading-relaxed text-white/85">{m}</p>
-                  </div>
-                </Reveal>
-              ))}
+        {/* why it holds up */}
+        <section className="mx-2.5 desk:mx-5">
+          <div className="rounded-[32px] bg-midnight px-6 py-20 text-magnolia desk:rounded-[48px] desk:px-12 desk:py-28">
+            <div className="mx-auto grid max-w-[1040px] gap-12 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] desk:gap-16">
+              <Reveal>
+                <SerifH2 className="text-magnolia!">{project.moatHeading}</SerifH2>
+              </Reveal>
+              <ol>
+                {project.moat.map((m, i) => (
+                  <li key={m.title} className="border-t border-white/15">
+                    <Reveal delay={i * 60} className="grid grid-cols-[40px_1fr] gap-x-4 py-7">
+                      <span className="pt-1 text-sm tabular-nums text-white/45">{String(i + 1).padStart(2, "0")}</span>
+                      <div>
+                        <h3 className="text-xl font-medium">{m.title}</h3>
+                        <p className="mt-2 text-[15px] leading-relaxed text-white/70">{m.body}</p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        {/* roadmap */}
-        <section id="roadmap" className="scroll-mt-20 py-24">
-          <div className="mx-auto max-w-[1240px] px-6 lg:px-12">
-            <Reveal className="mx-auto max-w-3xl text-center">
-              <p className="eyebrow">Roadmap</p>
-              <h2 className="display mt-4 text-4xl leading-[1.05] text-ink sm:text-[56px]">{project.roadmapHeading}</h2>
+        {/* roadmap: one column per stage */}
+        <section id="roadmap" className="scroll-mt-20 px-6 py-24 desk:py-32">
+          <div className="mx-auto max-w-[1040px]">
+            <Reveal className="mb-12">
+              <p className="eyebrow mb-3">Roadmap</p>
+              <SerifH2 className="max-w-[640px]">{project.roadmapHeading}</SerifH2>
             </Reveal>
-            <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {project.roadmap.map((r, i) => (
-                <Reveal key={r.title} delay={(i % 3) * 90}>
-                  <div className="h-full rounded-3xl border border-ink/10 bg-white p-6">
-                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${STATUS_TONE[r.status] ?? "bg-linen-dark text-ink-muted"}`}>
-                      {r.status}
-                    </span>
-                    <p className="mt-4 text-lg font-semibold text-ink">{r.title}</p>
-                    {r.body && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{r.body}</p>}
+            <div className="grid gap-10 desk:grid-cols-3 desk:gap-8">
+              {roadmapStages.map((stage, i) => (
+                <Reveal key={stage.status} delay={i * 80}>
+                  <div className="mb-4 flex items-center gap-2.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border-2"
+                      style={{
+                        borderColor: accent,
+                        background: i === 0 ? accent : i === 1 ? `${accent}55` : "transparent",
+                      }}
+                    />
+                    <span className="text-sm font-medium text-ink">{stage.status}</span>
                   </div>
+                  <ul className="border-t border-divider">
+                    {stage.items.map((r) => (
+                      <li key={r.title} className="border-b border-divider py-4">
+                        <p className="text-base font-medium text-ink">{r.title}</p>
+                        {r.body && <p className="mt-1 text-sm leading-relaxed text-steel">{r.body}</p>}
+                      </li>
+                    ))}
+                  </ul>
                 </Reveal>
               ))}
             </div>
