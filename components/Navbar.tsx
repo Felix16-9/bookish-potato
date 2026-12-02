@@ -2,56 +2,58 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, Layers, Menu, X } from "lucide-react";
-import { PROJECTS, SITE } from "@/lib/projects";
-import ProjectIcon, { ACCENT } from "./ProjectIcon";
+import { AnimatePresence, motion } from "framer-motion";
+import { CHROME, PRODUCTS } from "@/lib/content";
+import { Asset } from "./assets/Assets";
+import { CtaButton } from "./product/shared";
 
 type MenuId = "platforms" | "solutions" | "resources";
-
-const SOLUTIONS = [
-  { label: "Senior living operators", body: "Coordinate staff, residents, and families.", href: "/projects/companion" },
-  { label: "Families & home care", body: "Stay in the loop without the paperwork.", href: "/projects/companion" },
-  { label: "Clinicians & rehab teams", body: "Remote summaries and gait symmetry.", href: "/projects/sentrivax" },
-  { label: "Older adults at risk of falls", body: "Silent-fall and lie-time detection.", href: "/projects/sentrivax" },
-  { label: "Blind & low-vision users", body: "A haptic shoreline where edges disappear.", href: "/projects/shoreline" },
-  { label: "O&M specialists", body: "A learnable six-cue haptic grammar.", href: "/projects/shoreline" },
-];
-
-const RESOURCES = [
-  { label: "How it works", body: "Detect, verify, coordinate, follow up.", href: "/#lifecycle" },
-  { label: "Scenarios", body: "Real situations each platform is built for.", href: "/#stories" },
-  { label: "Ecosystem", body: "Sensors, phones, and care workflows.", href: "/#ecosystem" },
-  { label: "FAQ", body: "Answers for caregivers, users, and investors.", href: "/#faq" },
-];
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5">
-      <span
-        className={`flex h-9 w-9 items-center justify-center rounded-full ${
-          light ? "bg-white text-midnight" : "bg-linear-to-br from-[#3D8BFF] to-[#1C4489] text-white"
-        }`}
-      >
-        <Layers className="h-[18px] w-[18px]" />
-      </span>
-      <span className={`font-display text-[22px] font-bold tracking-[-0.03em] ${light ? "text-white" : "text-ink"}`}>
-        {SITE.name}
+      <Asset k={CHROME.brand.logo} alt="" className="h-8 w-8" />
+      <span className={`font-display text-[20px] font-bold tracking-[-0.03em] ${light ? "text-magnolia" : "text-ink"}`}>
+        {CHROME.brand.name}
       </span>
     </Link>
   );
 }
 
+const NAV = CHROME.nav;
+
+/* SPEC §3 header: magnolia bar at the top; once scrollY > 40 it becomes a white
+   floating pill inset ~24px, 12px from the top, radius 16, soft shadow. */
 export default function Navbar() {
   const [open, setOpen] = useState<MenuId | null>(null);
   const [mobile, setMobile] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [pill, setPill] = useState(false);
   const closeTimer = useRef<number>();
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setPill(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(null);
+        setMobile(false);
+      }
+    };
+    const onDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onDown);
+    };
   }, []);
 
   const enter = (id: MenuId) => {
@@ -59,181 +61,213 @@ export default function Navbar() {
     setOpen(id);
   };
   const leave = () => {
-    closeTimer.current = window.setTimeout(() => setOpen(null), 120);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(null), 150);
   };
 
   const trigger = (id: MenuId, label: string) => (
     <button
+      type="button"
       onMouseEnter={() => enter(id)}
       onMouseLeave={leave}
-      onFocus={() => enter(id)}
       onClick={() => setOpen(open === id ? null : id)}
       aria-expanded={open === id}
-      className="flex items-center gap-1 rounded-2xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-linen"
+      aria-haspopup="true"
+      className="flex items-center gap-1 rounded-2xl px-3 py-2 text-base font-medium text-ink transition-colors hover:bg-linen"
     >
       {label}
-      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open === id ? "rotate-180" : ""}`} />
+      <Asset
+        k="icon:chevron-down"
+        alt=""
+        className={`h-4 w-4 transition-transform duration-200 ${open === id ? "rotate-180" : ""}`}
+      />
     </button>
   );
 
+  const close = () => setOpen(null);
+
   return (
-    <header
-      className={`sticky top-0 z-50 bg-magnolia transition-shadow duration-300 ${scrolled ? "shadow-header" : ""}`}
-    >
-      <div className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between px-6 lg:px-12">
-        <div className="flex items-center gap-6">
-          <Logo />
-          <nav className="hidden items-center lg:flex" onMouseLeave={leave}>
-            {trigger("platforms", "Platforms")}
-            {trigger("solutions", "Solutions")}
-            {trigger("resources", "Resources")}
-            <Link href="/#suite" className="rounded-2xl px-3 py-2 text-sm font-medium text-ink transition hover:bg-linen">
-              Roadmap
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <a
-            href={`mailto:${SITE.contactEmail}`}
-            className="hidden rounded-2xl px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-linen md:inline-flex"
-          >
-            Talk to the team
-          </a>
-          <Link href="/#platforms" className="btn-dark hidden sm:inline-flex">
-            Explore platforms
-          </Link>
-          <button
-            className="rounded-lg p-2 text-ink lg:hidden"
-            onClick={() => setMobile((m) => !m)}
-            aria-label={mobile ? "Close menu" : "Open menu"}
-            aria-expanded={mobile}
-          >
-            {mobile ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* mega menu */}
-      {open && (
+    <>
+      <header ref={navRef} className="fixed inset-x-0 top-0 z-50">
         <div
-          className="absolute inset-x-0 top-full hidden px-6 lg:block lg:px-12"
-          onMouseEnter={() => enter(open)}
-          onMouseLeave={leave}
+          className={`relative transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] ${
+            pill
+              ? "mx-3 mt-3 rounded-2xl bg-white shadow-header desk:mx-6"
+              : "mx-0 mt-0 rounded-none bg-magnolia"
+          }`}
         >
-          <div
-            key={open}
-            className="mx-auto max-w-[1400px] rounded-3xl border border-gray-100 bg-white p-8 shadow-float"
-            style={{ animation: "fade-up 0.25s cubic-bezier(0.2,0.7,0.2,1)" }}
-          >
-            {open === "platforms" && (
-              <div className="grid grid-cols-3 gap-4">
-                {PROJECTS.map((p) => (
-                  <Link
-                    key={p.slug}
-                    href={`/projects/${p.slug}`}
-                    onClick={() => setOpen(null)}
-                    className="group rounded-2xl p-5 transition hover:bg-linen"
-                  >
-                    <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${ACCENT[p.slug].soft}`}>
-                      <ProjectIcon slug={p.slug} className={`h-5 w-5 ${ACCENT[p.slug].text}`} />
-                    </span>
-                    <p className="mt-4 flex items-center gap-1.5 font-semibold text-ink">
-                      {p.name}
-                      <ArrowRight className="h-4 w-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
-                    </p>
-                    <p className="mt-1 text-xs font-medium uppercase tracking-wide text-ink-faint">{p.category}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">{p.oneLiner}</p>
-                  </Link>
-                ))}
-                <div className="col-span-3 mt-2 flex items-center justify-between rounded-2xl bg-linen px-5 py-4 text-sm">
-                  <span className="text-ink-muted">
-                    <span className="font-semibold text-ink">Platform suite:</span> Individual Senior Suggestions ·
-                    Story Creator · Companion Circle
-                  </span>
-                  <Link href="/#suite" onClick={() => setOpen(null)} className="font-semibold text-ink hover:underline">
-                    See what&apos;s next →
-                  </Link>
-                </div>
-              </div>
-            )}
-            {open === "solutions" && (
-              <div>
-                <p className="eyebrow text-ink-faint">By audience</p>
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  {SOLUTIONS.map((s) => (
-                    <Link
-                      key={s.label}
-                      href={s.href}
-                      onClick={() => setOpen(null)}
-                      className="rounded-2xl p-4 transition hover:bg-linen"
-                    >
-                      <p className="font-semibold text-ink">{s.label}</p>
-                      <p className="mt-1 text-sm text-ink-muted">{s.body}</p>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-            {open === "resources" && (
-              <div className="grid grid-cols-4 gap-2">
-                {RESOURCES.map((r) => (
-                  <Link
-                    key={r.label}
-                    href={r.href}
-                    onClick={() => setOpen(null)}
-                    className="rounded-2xl p-4 transition hover:bg-linen"
-                  >
-                    <p className="font-semibold text-ink">{r.label}</p>
-                    <p className="mt-1 text-sm text-ink-muted">{r.body}</p>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+          <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 desk:px-8">
+            <div className="flex items-center gap-6">
+              <Logo />
+              <nav className="hidden items-center desk:flex">
+                {trigger("platforms", NAV.product)}
+                {trigger("solutions", NAV.solutions)}
+                {trigger("resources", NAV.resources)}
+                <Link
+                  href={NAV.roadmap.href}
+                  className="rounded-2xl px-3 py-2 text-base font-medium text-ink transition-colors hover:bg-linen"
+                >
+                  {NAV.roadmap.label}
+                </Link>
+              </nav>
+            </div>
 
-      {/* mobile */}
-      {mobile && (
-        <div className="max-h-[calc(100vh-68px)] overflow-y-auto border-t border-gray-100 bg-magnolia px-6 pb-8 pt-4 lg:hidden">
-          <p className="eyebrow text-ink-faint">Platforms</p>
-          <div className="mt-3 space-y-1">
-            {PROJECTS.map((p) => (
-              <Link
-                key={p.slug}
-                href={`/projects/${p.slug}`}
-                onClick={() => setMobile(false)}
-                className="flex items-center gap-3 rounded-xl px-2 py-3 font-semibold text-ink hover:bg-linen"
+            <div className="flex items-center gap-2">
+              <a
+                href={NAV.talk.href}
+                className="hidden rounded-2xl px-3 py-2 text-base font-medium text-ink transition-colors hover:bg-linen xl:inline-flex"
               >
-                <ProjectIcon slug={p.slug} className={`h-5 w-5 ${ACCENT[p.slug].text}`} />
-                {p.name}
-              </Link>
-            ))}
-          </div>
-          <p className="eyebrow mt-6 text-ink-faint">Resources</p>
-          <div className="mt-3 space-y-1">
-            {[...RESOURCES, { label: "Roadmap", href: "/#suite", body: "" }].map((r) => (
-              <Link
-                key={r.label}
-                href={r.href}
-                onClick={() => setMobile(false)}
-                className="block rounded-xl px-2 py-3 font-medium text-ink hover:bg-linen"
+                {NAV.talk.label}
+              </a>
+              <span className="hidden desk:inline-flex">
+                <CtaButton size="sm" cta={{ ...NAV.secondary, style: "outline" }} />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <CtaButton size="sm" cta={{ ...NAV.primary, style: "dark" }} />
+              </span>
+              <button
+                type="button"
+                className="grid h-10 w-10 place-items-center rounded-xl hover:bg-linen desk:hidden"
+                onClick={() => setMobile((m) => !m)}
+                aria-label={mobile ? "Close menu" : "Open menu"}
+                aria-expanded={mobile}
               >
-                {r.label}
-              </Link>
-            ))}
+                <Asset k={mobile ? "icon:x" : "icon:menu"} alt="" className="h-6 w-6" />
+              </button>
+            </div>
           </div>
-          <div className="mt-6 grid gap-3">
-            <a href={`mailto:${SITE.contactEmail}`} className="btn-outline">
-              Talk to the team
-            </a>
-            <Link href="/#platforms" onClick={() => setMobile(false)} className="btn-dark">
-              Explore platforms
-            </Link>
-          </div>
+
+          {/* dropdowns */}
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                key={open}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                className="absolute left-3 top-[calc(100%+8px)] hidden desk:block desk:left-8"
+                onMouseEnter={() => enter(open)}
+                onMouseLeave={leave}
+              >
+                <div className="rounded-3xl bg-white p-8 shadow-float">
+                  {open === "platforms" && <PlatformsMenu onPick={close} />}
+                  {open === "solutions" && <ListMenu items={CHROME.solutions} cols={2} onPick={close} />}
+                  {open === "resources" && <ListMenu items={CHROME.resources} cols={2} onPick={close} />}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      )}
-    </header>
+
+        {/* mobile sheet */}
+        <AnimatePresence>
+          {mobile && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="mx-3 mt-2 max-h-[calc(100vh-96px)] overflow-y-auto rounded-3xl bg-white p-6 shadow-float desk:hidden"
+            >
+              <p className="eyebrow mb-3 text-steel">{CHROME.menu.productsLabel}</p>
+              {PRODUCTS.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/projects/${p.slug}`}
+                  onClick={() => setMobile(false)}
+                  className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-linen"
+                >
+                  <Asset k={p.icon} alt="" className="h-9 w-9" />
+                  <span>
+                    <span className="block text-base font-medium">{p.name}</span>
+                    <span className="block text-xs text-steel">{p.menuDesc}</span>
+                  </span>
+                </Link>
+              ))}
+              <p className="eyebrow mb-2 mt-6 text-steel">{CHROME.menu.exploreLabel}</p>
+              {[...CHROME.menu.explore].map((l) => (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  onClick={() => setMobile(false)}
+                  className="block rounded-xl px-2 py-2.5 text-sm font-medium text-[#3d464e] hover:bg-linen"
+                >
+                  {l.label}
+                </Link>
+              ))}
+              <div className="mt-6 grid gap-3">
+                <CtaButton cta={{ ...NAV.talk, style: "outline" }} />
+                <CtaButton cta={{ ...NAV.primary, style: "dark" }} />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+      {/* spacer for the fixed header */}
+      <div aria-hidden="true" className="h-16" />
+    </>
+  );
+}
+
+function PlatformsMenu({ onPick }: { onPick: () => void }) {
+  return (
+    <div className="flex gap-8">
+      <div className="w-[300px]">
+        <p className="eyebrow mb-3 px-3 text-steel">{CHROME.menu.productsLabel}</p>
+        {PRODUCTS.map((p) => (
+          <Link
+            key={p.slug}
+            href={`/projects/${p.slug}`}
+            onClick={onPick}
+            className="flex items-center gap-3 rounded-3xl p-3 transition-colors hover:bg-linen"
+          >
+            <Asset k={p.icon} alt="" className="h-9 w-9 flex-none" />
+            <span>
+              <span className="flex items-center gap-2 text-base font-medium text-ink">
+                {p.name}
+                {p.badge && <span className="rounded-md bg-linen px-1.5 py-0.5 text-[11px] font-medium text-steel">{p.badge}</span>}
+              </span>
+              <span className="block text-xs text-steel">{p.menuDesc}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+      <div className="w-px bg-ash" />
+      <div className="w-[200px]">
+        <p className="eyebrow mb-3 px-3 text-steel">{CHROME.menu.exploreLabel}</p>
+        {CHROME.menu.explore.map((l) => (
+          <Link
+            key={l.label}
+            href={l.href}
+            onClick={onPick}
+            className="block rounded-full px-3 py-2 text-sm font-medium text-[#3d464e] transition-colors hover:bg-linen"
+          >
+            {l.label}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ListMenu({
+  items,
+  cols,
+  onPick,
+}: {
+  items: { label: string; body: string; href: string }[];
+  cols: number;
+  onPick: () => void;
+}) {
+  return (
+    <div className="grid w-[560px] gap-1" style={{ gridTemplateColumns: `repeat(${cols},minmax(0,1fr))` }}>
+      {items.map((s) => (
+        <Link key={s.label} href={s.href} onClick={onPick} className="rounded-3xl p-3 transition-colors hover:bg-linen">
+          <span className="block text-base font-medium text-ink">{s.label}</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-steel">{s.body}</span>
+        </Link>
+      ))}
+    </div>
   );
 }
