@@ -3,6 +3,7 @@ import { Inter, Lora } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { SITE } from "@/lib/projects";
+import { AssetProvider, AssetSwapper } from "@/components/assets/Assets";
 
 // Inter with the optical-size axis renders as "Inter Display" at large sizes.
 const display = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--ff-display", display: "swap" });
@@ -16,7 +17,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${display.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        <AssetProvider>
+          {children}
+          <AssetSwapper />
+        </AssetProvider>
+      </body>
     </html>
   );
 }

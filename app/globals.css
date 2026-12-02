@@ -67,6 +67,9 @@
   --shadow-elevated: 0 12px 40px rgba(7, 26, 49, 0.1);
   --shadow-float: 0 24px 60px -12px rgba(7, 26, 49, 0.22);
 
+  /* SPEC: single column under 860px; `desk:` = 861px and up */
+  --breakpoint-desk: 53.8125rem;
+
   /* easing */
   --ease-soft: cubic-bezier(0, 0, 0.2, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
@@ -156,6 +159,32 @@
 @keyframes shimmer {
   0%, 100% { opacity: 0.25; transform: scaleY(0.85); }
   50% { opacity: 0.75; transform: scaleY(1); }
+}
+
+@keyframes shimmer-x {
+  0%, 100% { opacity: 0.25; transform: scaleX(0.85); }
+  50% { opacity: 0.75; transform: scaleX(1); }
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(93, 223, 215, 0.55); }
+  100% { box-shadow: 0 0 0 12px rgba(93, 223, 215, 0); }
+}
+
+/* Asset swapper: hovering a key in the panel outlines every use on the page */
+.asset-hl {
+  outline: 3px solid #f8961f;
+  outline-offset: 2px;
 }
 
 .marquee {
