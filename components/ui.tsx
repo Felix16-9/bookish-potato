@@ -96,6 +96,39 @@ export function useInView<T extends Element>(options?: IntersectionObserverInit,
   return { ref, inView };
 }
 
+/** Wheel up selects the previous slide, wheel down the next. Stops at either end so the page can keep scrolling. */
+export function useWheelSlides(
+  ref: { readonly current: HTMLElement | null },
+  active: number,
+  count: number,
+  setActive: (next: number) => void,
+) {
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const setActiveRef = useRef(setActive);
+  setActiveRef.current = setActive;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || count < 2) return;
+    let locked = false;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX) || Math.abs(e.deltaY) < 12) return;
+      const next = activeRef.current + (e.deltaY > 0 ? 1 : -1);
+      if (next < 0 || next >= count) return;
+      e.preventDefault();
+      if (locked) return;
+      locked = true;
+      setActiveRef.current(next);
+      window.setTimeout(() => {
+        locked = false;
+      }, 550);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [ref, count]);
+}
+
 /* ---------- scroll reveal (fade + translate) ---------- */
 
 export function Reveal({

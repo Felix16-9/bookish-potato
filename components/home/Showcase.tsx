@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Showcase as ShowcaseData } from "@/lib/home";
 import Icon from "../Icon";
-import { ACCENTS, MockPanel, ProductChip, Reveal, useInView } from "../ui";
-
-const DWELL_MS = 6000;
+import { ACCENTS, MockPanel, ProductChip, Reveal, useWheelSlides } from "../ui";
 
 function Header({ s }: { s: ShowcaseData }) {
   return (
@@ -95,40 +93,13 @@ function ScrollShowcase({ s }: { s: ShowcaseData }) {
   );
 }
 
-/* Auto-advancing list with a progress bar under the active item.
-   Sentrivax skips the timer: wheel up moves to the previous slide, wheel down to the next. */
+/* Slide list. The mouse wheel moves it: up to the previous slide, down to the next. */
 function ProgressShowcase({ s }: { s: ShowcaseData }) {
-  const wheelSlides = s.id === "sentrivax";
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.35 }, false);
-  const activeRef = useRef(active);
-  activeRef.current = active;
+  const ref = useRef<HTMLDivElement>(null);
+  useWheelSlides(ref, active, s.items.length, setActive);
   const item = s.items[active];
   const a = ACCENTS[s.accent];
-
-  useEffect(() => {
-    if (!wheelSlides) return;
-    const el = ref.current;
-    if (!el) return;
-    const count = s.items.length;
-    let locked = false;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 12) return;
-      const dir = e.deltaY > 0 ? 1 : -1;
-      const next = activeRef.current + dir;
-      if (next < 0 || next >= count) return;
-      e.preventDefault();
-      if (locked) return;
-      locked = true;
-      setActive(next);
-      window.setTimeout(() => {
-        locked = false;
-      }, 550);
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [wheelSlides, ref, s.items.length]);
 
   const visual = (
     <Reveal className={s.reverse ? "lg:order-1" : "lg:order-2"}>
@@ -140,8 +111,6 @@ function ProgressShowcase({ s }: { s: ShowcaseData }) {
     <div
       ref={ref}
       className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {visual}
       <div className={s.reverse ? "lg:order-2" : "lg:order-1"}>
@@ -172,24 +141,11 @@ function ProgressShowcase({ s }: { s: ShowcaseData }) {
                     <p className="max-w-md pb-6 pl-8 leading-relaxed text-ink-muted">{it.body}</p>
                   </div>
                 </div>
-                {on &&
-                  (wheelSlides ? (
-                    <span className="absolute -bottom-px left-0 right-0 h-[2px]">
-                      <span className={`block h-full w-full ${a.bar}`} />
-                    </span>
-                  ) : (
-                    <span className="absolute -bottom-px left-0 right-0 h-[2px]">
-                      <span
-                        key={`${s.id}-${active}`}
-                        className={`block h-full ${a.bar}`}
-                        style={{
-                          animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                          animationPlayState: paused || !inView ? "paused" : "running",
-                        }}
-                        onAnimationEnd={() => setActive((x) => (x + 1) % s.items.length)}
-                      />
-                    </span>
-                  ))}
+                {on && (
+                  <span className="absolute -bottom-px left-0 right-0 h-[2px]">
+                    <span className={`block h-full w-full ${a.bar}`} />
+                  </span>
+                )}
               </div>
             );
           })}

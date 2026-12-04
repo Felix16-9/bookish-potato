@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { STORIES, type Story } from "@/lib/home";
 import Icon from "../Icon";
-import { EASE_OUT, GradientBackdrop, LightBars, Reveal, useInView } from "../ui";
-
-const DWELL_MS = 7000;
+import { EASE_OUT, GradientBackdrop, LightBars, Reveal, useWheelSlides } from "../ui";
 
 /* slot geometry (desktop): main card is --w wide; side cards sit in fixed slots */
 const SLOTS: Record<number, { w: number; h: number; offset: string }> = {
@@ -40,8 +38,8 @@ function Art({ s, small = false }: { s: Story; small?: boolean }) {
 
 export default function Stories() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.3 }, false);
+  const ref = useRef<HTMLDivElement>(null);
+  useWheelSlides(ref, active, STORIES.length, (next) => setActive(next));
   const n = STORIES.length;
   const go = (i: number) => setActive((i + n) % n);
   const at = (d: number) => STORIES[(active + d + n) % n];
@@ -60,8 +58,6 @@ export default function Stories() {
       <div
         ref={ref}
         className="relative mx-auto mt-14 h-[620px] [--w:min(820px,90vw)] sm:h-[480px] sm:[--w:min(860px,64vw)]"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
       >
         {/* side cards + notch connectors (desktop) */}
         {[-2, -1, 1, 2].map((d) => {
@@ -160,17 +156,7 @@ export default function Stories() {
               i === active ? "w-16 bg-[#071a311a]" : "w-2 bg-[#071a3133] hover:bg-[#071a3166]"
             }`}
           >
-            {i === active && (
-              <span
-                key={active}
-                className="absolute inset-y-0 left-0 rounded-full bg-lake"
-                style={{
-                  animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                  animationPlayState: paused || !inView ? "paused" : "running",
-                }}
-                onAnimationEnd={() => go(active + 1)}
-              />
-            )}
+            {i === active && <span className="absolute inset-0 rounded-full bg-lake" />}
           </button>
         ))}
         <button onClick={() => go(active + 1)} aria-label="Next scenario" className="ml-2 rounded-full p-1.5 text-ink hover:bg-white/60">

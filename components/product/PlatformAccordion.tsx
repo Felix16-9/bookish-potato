@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ProductPage, ProductSummary } from "@/lib/content";
 import { Asset } from "../assets/Assets";
 import { MockView } from "../mocks/Mocks";
 import { EASE, Stage } from "../mocks/Stage";
-import { useInView } from "../ui";
+import { useWheelSlides } from "../ui";
 import { Eyebrow, SerifH2 } from "./shared";
 
-/* D: mirrored (media left), auto-advances every 6s. The 2px progress bar is a CSS
-   grow-x animation; when it ends we advance. It pauses while off-screen. */
+/* D: mirrored (media left). Wheel up moves to the previous item, wheel down to the next. */
 export default function PlatformAccordion({
   data,
   product,
@@ -19,8 +18,8 @@ export default function PlatformAccordion({
   product: ProductSummary;
 }) {
   const [active, setActive] = useState(0);
-  const { ref, inView } = useInView<HTMLElement>({ threshold: 0.35 }, false);
-  const n = data.items.length;
+  const ref = useRef<HTMLElement>(null);
+  useWheelSlides(ref, active, data.items.length, setActive);
   const item = data.items[active];
 
   return (
@@ -44,18 +43,7 @@ export default function PlatformAccordion({
                 <li key={it.title} className="relative">
                   {/* track + progress */}
                   <div className="h-[2px] w-full bg-[rgba(7,26,49,.2)]">
-                    {on && (
-                      <div
-                        key={`bar-${active}`}
-                        className="h-full"
-                        style={{
-                          background: product.color,
-                          animation: "grow-x 6s linear forwards",
-                          animationPlayState: inView ? "running" : "paused",
-                        }}
-                        onAnimationEnd={() => setActive((a) => (a + 1) % n)}
-                      />
-                    )}
+                    {on && <div className="h-full w-full" style={{ background: product.color }} />}
                   </div>
                   <button
                     type="button"
