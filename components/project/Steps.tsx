@@ -6,14 +6,23 @@ import { Reveal, useInView } from "../ui";
 
 const DWELL_MS = 4500;
 
-export default function Steps({ steps, title }: { steps: Step[]; title: string }) {
+export default function Steps({
+  steps,
+  title,
+  panel,
+}: {
+  steps: Step[];
+  title: string;
+  /** Background wash. Omit to keep the default linen panel. */
+  panel?: string;
+}) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.3 }, false);
 
   return (
     <section id="how-it-works" className="scroll-mt-20 px-3 sm:px-6">
-      <div className="rounded-panel bg-linen px-6 py-24 lg:px-12">
+      <div className={`rounded-panel px-6 py-24 lg:px-12 ${panel ? "" : "bg-linen"}`} style={panel ? { background: panel } : undefined}>
         <Reveal className="mx-auto max-w-3xl text-center">
           <p className="eyebrow">How it works</p>
           <h2 className="display mt-4 text-4xl leading-[1.05] text-ink sm:text-[56px]">{title}</h2>
