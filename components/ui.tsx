@@ -30,13 +30,13 @@ export const ACCENTS: Record<
     panel: "linear-gradient(180deg,#507CCC 0%,#8AA3E6 26%,#B5B4F0 52%,#D6B4E8 76%,#E2ADD9 100%)",
     glow: "#eae3fa",
   },
-  // Teal: seafoam · jade
+  // Teal controls, with the Sentrivax blue → purple → pink wash behind the card
   teal: {
     tile: "bg-seafoam",
     chip: "bg-jade text-midnight",
     bar: "bg-jade",
     hex: "#5ddfd7",
-    panel: "linear-gradient(180deg,#3477cf 0%,#93c9f6 30%,#c8f1ee 62%,#e3f7d2 100%)",
+    panel: "linear-gradient(180deg,#507CCC 0%,#8AA3E6 26%,#B5B4F0 52%,#D6B4E8 76%,#E2ADD9 100%)",
     glow: "#baf0ec",
   },
   // Green: new-leaf · honeydew · lime · olive · avocado
