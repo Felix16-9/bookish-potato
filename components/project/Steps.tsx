@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Step } from "@/lib/projects";
-import { Reveal, useInView } from "../ui";
-
-const DWELL_MS = 4500;
+import { Reveal, useWheelSlides } from "../ui";
 
 export default function Steps({
   steps,
@@ -17,8 +15,8 @@ export default function Steps({
   panel?: string;
 }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.3 }, false);
+  const ref = useRef<HTMLDivElement>(null);
+  useWheelSlides(ref, active, steps.length, setActive);
 
   return (
     <section id="how-it-works" className="scroll-mt-20 px-3 sm:px-6">
@@ -33,8 +31,6 @@ export default function Steps({
           className={`mx-auto mt-14 grid max-w-[1240px] gap-3 ${
             steps.length === 6 ? "md:grid-cols-3 xl:grid-cols-6" : "md:grid-cols-5"
           }`}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
         >
           {steps.map((s, i) => {
             const on = i === active;
@@ -48,17 +44,7 @@ export default function Steps({
                 }`}
               >
                 <span className="absolute inset-x-0 top-0 h-1 bg-black/5">
-                  {on && (
-                    <span
-                      key={active}
-                      className="block h-full bg-[#3D8BFF]"
-                      style={{
-                        animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                        animationPlayState: paused || !inView ? "paused" : "running",
-                      }}
-                      onAnimationEnd={() => setActive((a) => (a + 1) % steps.length)}
-                    />
-                  )}
+                  {on && <span className="block h-full w-full bg-[#3D8BFF]" />}
                   {done && <span className="block h-full w-full bg-[#3D8BFF]/40" />}
                 </span>
                 <span className={`font-mono text-sm font-bold ${on ? "text-[#8FB8FF]" : "text-ink-faint"}`}>

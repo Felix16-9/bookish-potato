@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ProductPage } from "@/lib/content";
 import { Asset } from "../assets/Assets";
 import { EASE } from "../mocks/Stage";
-import { Reveal, useInView } from "../ui";
+import { Reveal, useWheelSlides } from "../ui";
 import { Eyebrow, SansH2 } from "./shared";
 
 /* E: gradient band that sits under the curled section above (-mt-12), holding
@@ -30,14 +30,8 @@ type StatItems = Extract<ProductPage["proof"], { type: "stats" }>["items"];
 
 function Stories({ items }: { items: StoryItems }) {
   const [i, setI] = useState(0);
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.3 }, false);
-  const n = items.length;
-
-  useEffect(() => {
-    if (!inView) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % n), 6000);
-    return () => clearTimeout(t);
-  }, [i, inView, n]);
+  const ref = useRef<HTMLDivElement>(null);
+  useWheelSlides(ref, i, items.length, setI);
 
   const s = items[i];
   return (
@@ -92,13 +86,7 @@ function Stories({ items }: { items: StoryItems }) {
         {items.map((it, j) => (
           <div key={it.headline} className="h-[2px] flex-1 bg-[rgba(7,26,49,.2)]">
             {j < i && <div className="h-full w-full bg-midnight" />}
-            {j === i && (
-              <div
-                key={`p${i}`}
-                className="h-full bg-midnight"
-                style={{ animation: "grow-x 6s linear forwards", animationPlayState: inView ? "running" : "paused" }}
-              />
-            )}
+            {j === i && <div className="h-full w-full bg-midnight" />}
           </div>
         ))}
       </div>

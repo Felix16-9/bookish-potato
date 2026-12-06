@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Showcase as ShowcaseData } from "@/lib/home";
 import Icon from "../Icon";
-import { ACCENTS, MockPanel, ProductChip, Reveal, useInView } from "../ui";
-
-const DWELL_MS = 6000;
+import { ACCENTS, MockPanel, ProductChip, Reveal, useWheelSlides } from "../ui";
 
 function Header({ s }: { s: ShowcaseData }) {
   return (
@@ -95,11 +93,11 @@ function ScrollShowcase({ s }: { s: ShowcaseData }) {
   );
 }
 
-/* Auto-advancing list with a progress bar under the active item. */
+/* Slide list. The mouse wheel moves it: up to the previous slide, down to the next. */
 function ProgressShowcase({ s }: { s: ShowcaseData }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.35 }, false);
+  const ref = useRef<HTMLDivElement>(null);
+  useWheelSlides(ref, active, s.items.length, setActive);
   const item = s.items[active];
   const a = ACCENTS[s.accent];
 
@@ -113,8 +111,6 @@ function ProgressShowcase({ s }: { s: ShowcaseData }) {
     <div
       ref={ref}
       className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {visual}
       <div className={s.reverse ? "lg:order-2" : "lg:order-1"}>
@@ -147,15 +143,7 @@ function ProgressShowcase({ s }: { s: ShowcaseData }) {
                 </div>
                 {on && (
                   <span className="absolute -bottom-px left-0 right-0 h-[2px]">
-                    <span
-                      key={`${s.id}-${active}`}
-                      className={`block h-full ${a.bar}`}
-                      style={{
-                        animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                        animationPlayState: paused || !inView ? "paused" : "running",
-                      }}
-                      onAnimationEnd={() => setActive((x) => (x + 1) % s.items.length)}
-                    />
+                    <span className={`block h-full w-full ${a.bar}`} />
                   </span>
                 )}
               </div>

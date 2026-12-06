@@ -5,9 +5,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LIFECYCLE } from "@/lib/home";
 import Icon from "../Icon";
-import { EASE_OUT, Notch, Reveal, useInView } from "../ui";
-
-const DWELL_MS = 5500;
+import { EASE_OUT, Notch, Reveal, useInView, useWheelSlides } from "../ui";
 const STEP_TILES = ["bg-lime", "bg-sky", "bg-seafoam"];
 
 function Arches({ gradient }: { gradient: string }) {
@@ -22,8 +20,8 @@ function Arches({ gradient }: { gradient: string }) {
 
 export default function Lifecycle() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.3 });
+  useWheelSlides(ref, active, LIFECYCLE.length, setActive);
 
   return (
     <section id="lifecycle" className="scroll-mt-20 px-3 pt-6 sm:px-6">
@@ -45,8 +43,6 @@ export default function Lifecycle() {
         <div
           ref={ref}
           className="mx-auto mt-16 flex max-w-[1040px] flex-col gap-3 md:h-[520px] md:flex-row md:gap-5"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
         >
           {LIFECYCLE.map((s, i) => {
             const on = i === active;
@@ -75,17 +71,9 @@ export default function Lifecycle() {
                     on ? "shadow-elevated" : "hover:shadow-card"
                   }`}
                 >
-                  {on && inView && (
+                  {on && (
                     <span className="absolute inset-x-6 top-0 z-10 h-[3px] overflow-hidden rounded-full bg-linen">
-                      <span
-                        key={active}
-                        className="block h-full bg-midnight"
-                        style={{
-                          animation: `grow-x ${DWELL_MS}ms linear forwards`,
-                          animationPlayState: paused ? "paused" : "running",
-                        }}
-                        onAnimationEnd={() => setActive((a) => (a + 1) % LIFECYCLE.length)}
-                      />
+                      <span className="block h-full w-full bg-midnight" />
                     </span>
                   )}
 

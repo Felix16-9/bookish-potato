@@ -30,13 +30,13 @@ export const ACCENTS: Record<
     panel: "linear-gradient(180deg,#507CCC 0%,#8AA3E6 26%,#B5B4F0 52%,#D6B4E8 76%,#E2ADD9 100%)",
     glow: "#eae3fa",
   },
-  // Teal: seafoam · jade
+  // Teal controls, with the Sentrivax blue → purple → pink wash behind the card
   teal: {
     tile: "bg-seafoam",
     chip: "bg-jade text-midnight",
     bar: "bg-jade",
     hex: "#5ddfd7",
-    panel: "linear-gradient(180deg,#3477cf 0%,#93c9f6 30%,#c8f1ee 62%,#e3f7d2 100%)",
+    panel: "linear-gradient(180deg,#507CCC 0%,#8AA3E6 26%,#B5B4F0 52%,#D6B4E8 76%,#E2ADD9 100%)",
     glow: "#baf0ec",
   },
   // Green: new-leaf · honeydew · lime · olive · avocado
@@ -94,6 +94,39 @@ export function useInView<T extends Element>(options?: IntersectionObserverInit,
   }, []);
 
   return { ref, inView };
+}
+
+/** Wheel up selects the previous slide, wheel down the next. Stops at either end so the page can keep scrolling. */
+export function useWheelSlides(
+  ref: { readonly current: HTMLElement | null },
+  active: number,
+  count: number,
+  setActive: (next: number) => void,
+) {
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const setActiveRef = useRef(setActive);
+  setActiveRef.current = setActive;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || count < 2) return;
+    let locked = false;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX) || Math.abs(e.deltaY) < 12) return;
+      const next = activeRef.current + (e.deltaY > 0 ? 1 : -1);
+      if (next < 0 || next >= count) return;
+      e.preventDefault();
+      if (locked) return;
+      locked = true;
+      setActiveRef.current(next);
+      window.setTimeout(() => {
+        locked = false;
+      }, 550);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [ref, count]);
 }
 
 /* ---------- scroll reveal (fade + translate) ---------- */
