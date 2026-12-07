@@ -100,7 +100,7 @@ export default function LegacyProjectPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {showcase && <Showcase s={{ ...showcase, variant: "scroll", reverse: false }} />}
+        {showcase && <Showcase s={showcase} />}
 
         <Steps
           steps={project.steps}

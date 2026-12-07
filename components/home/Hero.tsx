@@ -34,10 +34,6 @@ const COPY: Record<string, { heading: string; body: string }> = {
     heading: "A virtual shoreline where the cane's edge disappears",
     body: "A cane-mounted haptic layer for blind and low-vision users that turns guidance into bounded, advisory cues, and always lets local sensing win.",
   },
-  suite: {
-    heading: "More ways to care, already in testing",
-    body: "Individual Senior Suggestions, Story Creator, Companion Circle, and an AI-glasses adapter for Shoreline Phase 2.",
-  },
 };
 
 const rise = (delay: number) => ({
@@ -214,7 +210,7 @@ export default function Hero() {
                   <h2 className="display mt-5 text-[30px] leading-[1.12] text-ink sm:text-[36px]">{copy.heading}</h2>
                   <p className="mt-4 leading-relaxed text-ink-muted">{copy.body}</p>
                   <Link
-                    href={active.href ?? "#suite"}
+                    href={active.href ?? "#platforms"}
                     className="group mt-7 inline-flex items-center gap-2 border-b-2 border-midnight pb-1 text-sm font-medium text-ink"
                   >
                     Learn more

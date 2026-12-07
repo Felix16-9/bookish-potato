@@ -125,7 +125,7 @@ export const SHOWCASES: Showcase[] = [
     accent: "blue",
     heading: "A better way to coordinate care",
     href: "/projects/companion",
-    variant: "scroll",
+    variant: "progress",
     items: [
       {
         icon: "CalendarClock",
@@ -377,82 +377,6 @@ export const SHOWCASES: Showcase[] = [
             { label: "expires", value: "3.0 s", tone: "amber" },
           ],
           footer: "Perception and action stay decoupled",
-          footerTone: "teal",
-        },
-      },
-    ],
-  },
-  {
-    id: "suite",
-    chip: "Platform suite",
-    chipIcon: "Sparkles",
-    accent: "lime",
-    badge: "New",
-    heading: "More ways to care, already in testing",
-    variant: "progress",
-    reverse: true,
-    items: [
-      {
-        icon: "Lightbulb",
-        title: "Individual Senior Suggestions",
-        body: "Personalized activity and care suggestions for each resident. Prototype site live.",
-        mock: {
-          title: "Suggestions for Margaret",
-          subtitle: "Prototype",
-          rows: [
-            { label: "Morning garden walk", value: "Mobility", tone: "green" },
-            { label: "Call with granddaughter", value: "Social", tone: "blue" },
-            { label: "Music session", value: "Cognitive", tone: "violet" },
-          ],
-          footer: "Personalized from the care plan",
-          footerTone: "green",
-        },
-      },
-      {
-        icon: "BookOpen",
-        title: "Story Creator",
-        body: "Helps residents and families capture and share life stories. In testing.",
-        mock: {
-          title: "Story Creator",
-          subtitle: "Test site",
-          rows: [
-            { label: "Chapter 1: Growing up in Monterey", tone: "amber" },
-            { label: "Chapter 2: The bakery years", tone: "amber" },
-            { label: "Shared with 4 family members", tone: "green" },
-          ],
-          footer: "Draft saved",
-          footerTone: "amber",
-        },
-      },
-      {
-        icon: "Users",
-        title: "Companion Circle",
-        body: "A shared circle connecting residents, families, and caregivers. In testing.",
-        mock: {
-          title: "Companion Circle",
-          subtitle: "Test site",
-          rows: [
-            { label: "Margaret R.", value: "Resident", tone: "blue" },
-            { label: "Ana R.", value: "Family", tone: "green" },
-            { label: "Dana", value: "Caregiver", tone: "violet" },
-          ],
-          footer: "Everyone on the same page",
-          footerTone: "blue",
-        },
-      },
-      {
-        icon: "Glasses",
-        title: "AI-glasses perception adapter",
-        body: "Shoreline Phase 2: glasses plug in as a new perception source while the Safety Arbiter, token schema, and haptics stay unchanged.",
-        mock: {
-          title: "PerceptionSource",
-          subtitle: "Phase 2",
-          rows: [
-            { label: "Phone + voice", value: "Phase 1", tone: "green" },
-            { label: "AI glasses", value: "Phase 2", tone: "teal" },
-            { label: "Arbiter, tokens, haptics", value: "Unchanged", tone: "gray" },
-          ],
-          footer: "Swap the adapter, keep the safety logic",
           footerTone: "teal",
         },
       },
